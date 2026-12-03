@@ -60,7 +60,7 @@
       .list{flex-direction:column;overflow-x:visible}
       .card{flex:none;width:100%;display:flex;flex-direction:row;align-items:center;gap:.75rem;contain-intrinsic-size:auto 4.5rem}
       .card .lesson-thumbnail{flex:0 0 min(34vw,11rem)}
-      .card .lesson-thumbnail img{height:auto;aspect-ratio:16 / 9;object-fit:contain}
+      .card .lesson-thumbnail img{height:auto;aspect-ratio:16 / 9;object-fit:cover}
       .card .lesson-copy{display:block;flex:1;min-width:0;align-self:flex-start;line-height:1.15}
       .card .lesson-title,.card .lesson-episode{display:block;width:auto;margin:0;padding:0;white-space:normal;line-height:1.15}
       .card .lesson-episode{margin-top:.3rem;font-size:.75rem}
@@ -256,7 +256,7 @@
     list.innerHTML = lessons.map((item,index) => `
       <button type="button" class="card ${index === current ? 'ativo' : ''}" ${index === current ? 'aria-current="true"' : ''}>
         <span class="lesson-thumbnail">
-          <img src="https://img.youtube.com/vi/${encodeURIComponent(getVideoId(item.video) || '')}/maxresdefault.jpg" data-fallback="${escapeHtml(item.thumb)}" alt="" loading="lazy" decoding="async" fetchpriority="low">
+          <img src="https://img.youtube.com/vi/${encodeURIComponent(getVideoId(item.video) || '')}/mqdefault.jpg" srcset="https://img.youtube.com/vi/${encodeURIComponent(getVideoId(item.video) || '')}/mqdefault.jpg 320w, https://img.youtube.com/vi/${encodeURIComponent(getVideoId(item.video) || '')}/hqdefault.jpg 480w" sizes="(max-width:768px) min(34vw,11rem), 14rem" data-fallback="${escapeHtml(item.thumb)}" alt="" loading="lazy" decoding="async" fetchpriority="low">
           ${item.duration ? `<span class="lesson-duration" aria-label="Duração: ${escapeHtml(item.duration)}">${escapeHtml(item.duration)}</span>` : ''}
         </span>
         <span class="lesson-copy">
@@ -288,6 +288,7 @@
         const fallback = image.dataset.fallback;
         if (fallback) {
           image.dataset.fallback = '';
+          image.removeAttribute('srcset');
           image.src = fallback;
         }
       });
