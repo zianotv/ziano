@@ -224,6 +224,8 @@
               playbackRequested = true;
               pendingPlayback = false;
               revealPlayer();
+            } else if (playbackRequested && event.data === YT.PlayerState.BUFFERING) {
+              revealPlayer();
             }
           },
           onAutoplayBlocked: () => {
