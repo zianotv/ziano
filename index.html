@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/images/icon.png">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261203-2">
 </head>
 
 <body>
@@ -34,7 +34,6 @@
           class="mobile-close"
           onclick="toggleSidebar()"
           aria-label="Fechar menu"
-          style="display:none"
         >
           <i class="bi bi-x-lg"></i>
         </button>
@@ -70,7 +69,8 @@
           <input
             id="searchInput"
             type="search"
-            placeholder="Buscar aula..."
+            placeholder="Buscar curso..."
+            aria-label="Buscar curso"
             oninput="handleSearch(this.value)"
           >
         </div>
@@ -92,12 +92,12 @@
     aria-label="Fechar menu"
   ></button>
 
-  <dialog id="courseModal">
+  <dialog id="courseModal" aria-labelledby="courseModalTitle">
     <div id="courseModalContent" class="course-modal"></div>
   </dialog>
 
   <script src="data.js"></script>
-  <script src="assets/js/script.js?v=20261119-1"></script>
+  <script src="assets/js/script.js?v=20261203-2"></script>
 
 </body>
 </html>

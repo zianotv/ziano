@@ -29,7 +29,6 @@ const categories = [
 let currentCategory = 'all';
 let currentSearch = '';
 const favoritesKey = 'zianotv-favorites';
-let lastOpenedCard = null;
 
 const sidebar = document.getElementById('sidebar');
 const overlay = document.getElementById('overlay');
@@ -47,6 +46,13 @@ function escapeHtml(value) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function normalize(text) {
+  return String(text ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 }
 
 function getCategoryName(id) {
@@ -78,9 +84,40 @@ function toggleFavorite(id) {
 
   localStorage.setItem(favoritesKey, JSON.stringify(favorites));
 
-  openCourse(id);
-  renderCategories();
+  courseModalContent.querySelector('[data-action="favorite"]').outerHTML = favoriteButton(id);
   renderGrid();
+}
+
+function favoriteButton(id) {
+  const favorite = isFavorite(id);
+
+  return `
+    <button
+      type="button"
+      class="favorite-modal ${favorite ? 'active' : ''}"
+      data-action="favorite"
+      aria-label="${favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}"
+    >
+      <svg
+        aria-hidden="true"
+        width="24"
+        height="24"
+        viewBox="0 0 48 48"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M23.9986 5L17.8856 17.4776L4 19.4911L14.0589 29.3251L11.6544 43L23.9986 36.4192L36.3454 43L33.9586 29.3251L44 19.4911L30.1913 17.4776L23.9986 5Z"
+          fill="none"
+          stroke="#fff"
+          stroke-width="4"
+          stroke-linejoin="round"
+        />
+      </svg>
+
+      ${favorite ? 'Favoritado' : 'Favoritar'}
+    </button>
+  `;
 }
 
 function renderCategories() {
@@ -88,22 +125,18 @@ function renderCategories() {
     <button
       type="button"
       class="category-button ${currentCategory === category.id ? 'active' : ''}"
-      data-category="${escapeHtml(category.id)}"
+      data-category="${category.id}"
       ${currentCategory === category.id ? 'aria-current="page"' : ''}
     >
-      <i class="${escapeHtml(category.icon)}" aria-hidden="true"></i>
-      <span>${escapeHtml(category.name)}</span>
+      <i class="${category.icon}" aria-hidden="true"></i>
+      <span>${category.name}</span>
     </button>
   `).join('');
 }
 
 function selectCategory(id) {
   currentCategory = id;
-  const category = categories.find(item => item.id === id);
-
-  categoryTitle.textContent = category
-    ? category.name
-    : 'Todos os Cursos';
+  categoryTitle.textContent = getCategoryName(id);
 
   renderCategories();
   renderGrid();
@@ -139,7 +172,7 @@ function closeSidebarOnMobile() {
 }
 
 function handleSearch(value) {
-  currentSearch = value.toLowerCase().trim();
+  currentSearch = normalize(value).trim();
   renderGrid();
 }
 
@@ -157,8 +190,8 @@ function getFilteredCourses() {
 
     const searchMatch =
       !currentSearch ||
-      course.title.toLowerCase().includes(currentSearch) ||
-      course.instructor.toLowerCase().includes(currentSearch);
+      normalize(course.title).includes(currentSearch) ||
+      normalize(course.instructor).includes(currentSearch);
 
     return categoryMatch && searchMatch;
   });
@@ -169,7 +202,7 @@ function renderGrid() {
   if (!courses.length) {
     courseGrid.innerHTML = `
       <div class="empty">
-        <i class="bi bi-mortarboard-fill"></i>
+        <i class="bi bi-mortarboard-fill" aria-hidden="true"></i>
         <p>Nenhum curso encontrado.</p>
       </div>
     `;
@@ -202,8 +235,6 @@ function openCourse(id) {
   const course = coursesData.find(item => item.id === id);
 
   if (!course) return;
-
-  const favorite = isFavorite(course.id);
 
   courseModalContent.innerHTML = `
     <button
@@ -275,31 +306,7 @@ function openCourse(id) {
             Assistir
           </a>
 
-          <button
-            type="button"
-            class="favorite-modal ${favorite ? 'active' : ''}"
-            data-action="favorite"
-            aria-label="${favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}"
-          >
-            <svg
-              aria-hidden="true"
-              width="24"
-              height="24"
-              viewBox="0 0 48 48"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M23.9986 5L17.8856 17.4776L4 19.4911L14.0589 29.3251L11.6544 43L23.9986 36.4192L36.3454 43L33.9586 29.3251L44 19.4911L30.1913 17.4776L23.9986 5Z"
-                fill="none"
-                stroke="#fff"
-                stroke-width="4"
-                stroke-linejoin="round"
-              />
-            </svg>
-
-            ${favorite ? 'Favoritado' : 'Favoritar'}
-          </button>
+          ${favoriteButton(course.id)}
 
         </div>
 
@@ -309,7 +316,6 @@ function openCourse(id) {
   `;
 
   courseModal.dataset.course = String(course.id);
-  courseModal.setAttribute('aria-labelledby', 'courseModalTitle');
 
   if (!courseModal.open) {
     courseModal.showModal();
@@ -346,25 +352,19 @@ courseGrid.addEventListener('click', event => {
   const card = event.target.closest('[data-course]');
   if (!card) return;
 
-  lastOpenedCard = card.querySelector('.card-link');
   openCourse(Number(card.dataset.course));
 });
 
 courseModal.addEventListener('close', () => {
   const id = courseModal.dataset.course;
-  const card = courseGrid.querySelector(`[data-course="${CSS.escape(id || '')}"] .card-link`);
-  (card || (lastOpenedCard?.isConnected ? lastOpenedCard : null))?.focus();
-});
-
-courseModal.addEventListener('cancel', event => {
-  event.preventDefault();
-  closeCourse();
+  courseGrid.querySelector(`[data-course="${CSS.escape(id || '')}"] .card-link`)?.focus();
 });
 
 window.addEventListener('resize', () => {
   if (window.innerWidth > 768) {
     sidebar.classList.remove('open');
     overlay.classList.add('hidden');
+    mobileMenu.setAttribute('aria-expanded', 'false');
   }
 });
 
