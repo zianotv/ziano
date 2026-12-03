@@ -368,6 +368,8 @@ window.addEventListener('resize', () => {
   }
 });
 
+window.addEventListener('pagehide', closeCourse);
+
 window.addEventListener('DOMContentLoaded', () => {
   renderCategories();
   renderGrid();

@@ -136,6 +136,8 @@
     const playPreview = document.getElementById('playPreview');
     const playerFrame = document.getElementById('playerFrame');
     let previewActive = false;
+    let playerReady = false;
+    let pendingPlay = false;
 
     playerPreview.addEventListener('load', () => {
       playerPreview.hidden = !previewActive || playerPreview.naturalWidth === 0;
@@ -173,32 +175,78 @@
       });
     };
 
-    const getEmbedUrl = lesson => {
+    const youtubeOrigin = 'https://www.youtube-nocookie.com';
+
+    const getEmbedUrl = (lesson, autoplay) => {
       const video = new URL(lesson.video);
       video.hostname = 'www.youtube-nocookie.com';
-      video.searchParams.set('autoplay', '1');
+      video.searchParams.set('autoplay', autoplay);
       video.searchParams.set('playsinline', '1');
+      video.searchParams.set('enablejsapi', '1');
+      video.searchParams.set('origin', location.origin);
       return video.toString();
     };
 
-    const playLesson = () => {
+    const loadLesson = autoplay => {
+      playerReady = false;
+      playerFrame.title = `Aula: ${lessons[current].title}`;
+      playerFrame.contentWindow.location.replace(getEmbedUrl(lessons[current], autoplay));
+    };
+
+    const sendCommand = func => {
+      playerFrame.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), youtubeOrigin);
+    };
+
+    const revealPlayer = () => {
+      playerCover.hidden = true;
+      playerLoading.hidden = true;
+      playerStage.setAttribute('aria-busy', 'false');
+    };
+
+    const playCurrent = () => {
       previewActive = false;
       playerPreview.hidden = true;
       playerTitle.hidden = true;
       playPreview.hidden = true;
+      playerStage.setAttribute('aria-label', `Aula: ${lessons[current].title}`);
+      if (playerReady) {
+        sendCommand('playVideo');
+        revealPlayer();
+      } else {
+        pendingPlay = true;
+        playerLoading.hidden = false;
+        playerStage.setAttribute('aria-busy', 'true');
+      }
+    };
+
+    const playLesson = () => {
       playerCover.hidden = false;
       playerLoading.hidden = false;
       playerStage.setAttribute('aria-busy', 'true');
       playerStage.setAttribute('aria-label', `Aula: ${lessons[current].title}`);
-      playerFrame.title = `Aula: ${lessons[current].title}`;
-      playerFrame.contentWindow.location.replace(getEmbedUrl(lessons[current]));
+      loadLesson('1');
     };
 
     playerFrame.addEventListener('load', () => {
+      playerFrame.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), youtubeOrigin);
+    });
+
+    window.addEventListener('message', event => {
+      if (event.source !== playerFrame.contentWindow) return;
+      let data;
+      try {
+        data = JSON.parse(event.data);
+      } catch {
+        return;
+      }
+      if (data.event !== 'onReady') return;
+      playerReady = true;
       if (previewActive) return;
-      playerCover.hidden = true;
-      playerLoading.hidden = true;
-      playerStage.setAttribute('aria-busy', 'false');
+      if (pendingPlay) {
+        pendingPlay = false;
+        sendCommand('playVideo');
+      }
+      revealPlayer();
     });
 
     list.innerHTML = lessons.map((item,index) => `
@@ -256,11 +304,12 @@
       playerTitle.hidden = false;
       playPreview.hidden = false;
       playerStage.setAttribute('aria-label', `Prévia da aula: ${lessons[current].title}`);
+      loadLesson('0');
     };
 
     showPreview();
     playPreview.addEventListener('click', () => {
-      playLesson();
+      playCurrent();
       playerFrame.focus();
     });
 
