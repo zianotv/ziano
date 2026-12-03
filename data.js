@@ -7,7 +7,6 @@ const coursesData = [
         "level": "Iniciante",
         "duration": "4h 45m",
         "date": "2025",
-        "favorite": false,
         "poster": "https://img.youtube.com/vi/84FhNXNWoig/maxresdefault.jpg",
         "description": "Se você tem interesse pela área de tecnologia ou dados, Git será uma ferramenta bastante companheira. Esse material poderá te ajudar nessa tragetória.",
         "lessons": [
@@ -84,7 +83,6 @@ const coursesData = [
         "level": "Iniciante",
         "duration": "12h 26m",
         "date": "2025",
-        "favorite": false,
         "poster": "https://img.youtube.com/vi/OeKzVjiiRm4/maxresdefault.jpg",
         "description": "A ideia principal deste curso é fornecer o conhecimento mínimo sobre lógica de programação, sintaxe da linguagem Python e suas principais estruturas de dados e controle de fluxo, como laços de repetição e operadores lógicos/condicionais.",
         "lessons": [
@@ -217,7 +215,6 @@ const coursesData = [
         "level": "Iniciante",
         "duration": "14h 8m",
         "date": "2025",
-        "favorite": false,
         "poster": "https://img.youtube.com/vi/VmkJG8awKqM/maxresdefault.jpg",
         "description": "Curso de SQL completamente do zero até o avançado. Por aqui você vai aprender a sintaxe SQL e também conceitos importantes sobre banco de dados relacionais.",
         "lessons": [
@@ -441,7 +438,6 @@ const coursesData = [
         "level": "Iniciante",
         "duration": "10h 42m",
         "date": "2025",
-        "favorite": false,
         "poster": "https://img.youtube.com/vi/9Cw7iIjFlBc/maxresdefault.jpg",
         "description": "Pandas é uma biblioteca do ecossistema Python, uma das mais utilizadas e melhores documentadas para se trabalhar com processamento e análise de dados.",
         "lessons": [
@@ -576,7 +572,6 @@ const coursesData = [
         "date": "2025",
         "poster": "https://img.youtube.com/vi/D0hlGcAmc94/maxresdefault.jpg",
         "duration": "12h 50m",
-        "favorite": false,
         "lessons": [
             {
                 "title": "População e Amostra",
@@ -744,7 +739,6 @@ const coursesData = [
         "date": "2026",
         "poster": "https://img.youtube.com/vi/80B4Ze11qWw/maxresdefault.jpg",
         "duration": "13h 30m",
-        "favorite": false,
         "lessons": [
             {
                 "title": "Sobre o curso e dados",
@@ -933,7 +927,6 @@ const coursesData = [
         "date": "2025",
         "poster": "https://img.youtube.com/vi/W8bxk42C9UE/maxresdefault.jpg",
         "duration": "58m",
-        "favorite": false,
         "lessons": [
             {
                 "title": "O que é MLFLOW e como INSTALAR",
@@ -975,7 +968,6 @@ const coursesData = [
         "date": "2025",
         "poster": "https://img.youtube.com/vi/LDuWS595vsU/maxresdefault.jpg",
         "duration": "12h 27m",
-        "favorite": false,
         "lessons": [
             {
                 "title": "Sobre o Curso",

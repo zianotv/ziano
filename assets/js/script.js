@@ -29,6 +29,7 @@ const categories = [
 let currentCategory = 'all';
 let currentSearch = '';
 const favoritesKey = 'zianotv-favorites';
+let lastOpenedCard = null;
 
 const sidebar = document.getElementById('sidebar');
 const overlay = document.getElementById('overlay');
@@ -38,6 +39,20 @@ const courseGrid = document.getElementById('courseGrid');
 const mobileMenu = document.getElementById('mobileMenu');
 const courseModal = document.getElementById('courseModal');
 const courseModalContent = document.getElementById('courseModalContent');
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getCategoryName(id) {
+  const category = categories.find(item => item.id === id);
+  return category ? category.name : id;
+}
 
 function getFavorites() {
   try {
@@ -71,11 +86,13 @@ function toggleFavorite(id) {
 function renderCategories() {
   categoryNav.innerHTML = categories.map(category => `
     <button
+      type="button"
       class="category-button ${currentCategory === category.id ? 'active' : ''}"
-      onclick="selectCategory('${category.id}')"
+      data-category="${escapeHtml(category.id)}"
+      ${currentCategory === category.id ? 'aria-current="page"' : ''}
     >
-      <i class="${category.icon}"></i>
-      <span>${category.name}</span>
+      <i class="${escapeHtml(category.icon)}" aria-hidden="true"></i>
+      <span>${escapeHtml(category.name)}</span>
     </button>
   `).join('');
 }
@@ -161,19 +178,22 @@ function renderGrid() {
   }
 
   courseGrid.innerHTML = courses.map(course => `
-    <article
-      class="card"
-      onclick="openCourse(${course.id})"
-    >
+    <article class="card" data-course="${escapeHtml(course.id)}">
       <figure class="poster">
         <img
-          src="${course.poster}"
-          alt="${course.title}"
+          src="${escapeHtml(course.poster)}"
+          alt=""
           loading="lazy"
         >
       </figure>
 
-      <h2 class="title">${course.title}</h2>
+      <h2 class="title">
+        <button
+          type="button"
+          class="card-link"
+          aria-haspopup="dialog"
+        >${escapeHtml(course.title)}</button>
+      </h2>
     </article>
   `).join('');
 }
@@ -187,8 +207,9 @@ function openCourse(id) {
 
   courseModalContent.innerHTML = `
     <button
+      type="button"
       class="modal-close"
-      onclick="closeCourse()"
+      data-action="close"
       aria-label="Fechar"
     >
       <i class="bi bi-x-lg"></i>
@@ -197,54 +218,53 @@ function openCourse(id) {
     <section class="modal-header">
 
       <img
-        src="${course.poster}"
-        alt="${course.title}"
+        src="${escapeHtml(course.poster)}"
+        alt=""
         class="modal-thumb"
       >
 
       <div class="modal-info">
 
-        <h2>${course.title}</h2>
+        <h2 id="courseModalTitle">${escapeHtml(course.title)}</h2>
 
         <div class="meta-line">
           <strong>Instrutor:</strong>
-          <span>${course.instructor}</span>
+          <span>${escapeHtml(course.instructor)}</span>
         </div>
 
         <div class="meta-line">
           <strong>Categoria:</strong>
-          <span>
-            ${course.category.charAt(0).toUpperCase() + course.category.slice(1)}
-          </span>
+          <span>${escapeHtml(getCategoryName(course.category))}</span>
         </div>
 
         <div class="meta-line">
           <strong>Nível:</strong>
-          <span>${course.level}</span>
+          <span>${escapeHtml(course.level)}</span>
         </div>
 
         <div class="meta-line">
           <strong>Duração:</strong>
-          <span>${course.duration}</span>
+          <span>${escapeHtml(course.duration)}</span>
         </div>
 
         <div class="meta-line">
           <strong>Lançamento:</strong>
-          <span>${course.date}</span>
+          <span>${escapeHtml(course.date)}</span>
         </div>
 
         <div class="meta-line">
           <strong>Descrição:</strong>
-          <span>${course.description}</span>
+          <span>${escapeHtml(course.description)}</span>
         </div>
 
         <div class="modal-actions">
 
           <a
             class="watch"
-            href="player/?curso=${course.id}"
+            href="player/?curso=${encodeURIComponent(course.id)}"
           >
             <svg
+              aria-hidden="true"
               fill="currentColor"
               viewBox="0 0 36 36"
               xmlns="http://www.w3.org/2000/svg"
@@ -256,11 +276,13 @@ function openCourse(id) {
           </a>
 
           <button
+            type="button"
             class="favorite-modal ${favorite ? 'active' : ''}"
-            onclick="toggleFavorite(${course.id})"
+            data-action="favorite"
             aria-label="${favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}"
           >
             <svg
+              aria-hidden="true"
               width="24"
               height="24"
               viewBox="0 0 48 48"
@@ -286,7 +308,12 @@ function openCourse(id) {
     </section>
   `;
 
-  courseModal.showModal();
+  courseModal.dataset.course = String(course.id);
+  courseModal.setAttribute('aria-labelledby', 'courseModalTitle');
+
+  if (!courseModal.open) {
+    courseModal.showModal();
+  }
 }
 
 function closeCourse() {
@@ -296,7 +323,37 @@ function closeCourse() {
 courseModal.addEventListener('click', event => {
   if (event.target === courseModal) {
     closeCourse();
+    return;
   }
+
+  const action = event.target.closest('[data-action]');
+  if (!action) return;
+
+  if (action.dataset.action === 'close') {
+    closeCourse();
+  } else if (action.dataset.action === 'favorite') {
+    toggleFavorite(Number(courseModal.dataset.course));
+    courseModalContent.querySelector('[data-action="favorite"]')?.focus();
+  }
+});
+
+categoryNav.addEventListener('click', event => {
+  const button = event.target.closest('[data-category]');
+  if (button) selectCategory(button.dataset.category);
+});
+
+courseGrid.addEventListener('click', event => {
+  const card = event.target.closest('[data-course]');
+  if (!card) return;
+
+  lastOpenedCard = card.querySelector('.card-link');
+  openCourse(Number(card.dataset.course));
+});
+
+courseModal.addEventListener('close', () => {
+  const id = courseModal.dataset.course;
+  const card = courseGrid.querySelector(`[data-course="${CSS.escape(id || '')}"] .card-link`);
+  (card || (lastOpenedCard?.isConnected ? lastOpenedCard : null))?.focus();
 });
 
 courseModal.addEventListener('cancel', event => {

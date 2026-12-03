@@ -47,9 +47,10 @@
     .card img{width:100%;height:7.875rem;object-fit:cover;border-radius:.5rem;border:0;opacity:0;transition:opacity .15s ease;-webkit-tap-highlight-color:transparent}
     .card img.is-loaded{opacity:1}
     .card.ativo .lesson-thumbnail img{outline:.125rem solid #fff;outline-offset:-.125rem}
-    .card:focus img,.card:focus-visible img{box-shadow:none}
-    .card span{font-size:.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;width:100%}
-    .lesson-thumbnail{position:relative;contain:paint;background-color:#13213b}
+    .card{padding:0;border:0;background:none;font:inherit;text-align:left}
+    .card:focus-visible .lesson-thumbnail img{outline:.125rem solid #38bdf8;outline-offset:-.125rem}
+    .card .lesson-duration,.card .lesson-title,.card .lesson-episode{font-size:.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;width:100%}
+    .lesson-thumbnail{display:block;position:relative;contain:paint;background-color:#13213b}
     .lesson-thumbnail img{display:block}
     .lesson-duration{position:absolute;right:.5rem;bottom:.5rem;width:auto!important;padding:.15rem .35rem;border-radius:.25rem;background:rgba(0,0,0,.8);color:#fff;font-size:.75rem!important;line-height:1.4;font-variant-numeric:tabular-nums;pointer-events:none}
     .lesson-copy{display:flex;flex-direction:column;gap:.4rem;min-width:0}
@@ -103,6 +104,13 @@
   <script src="../data.js"></script>
 
   <script>
+    const escapeHtml = value => String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
     const params = new URLSearchParams(window.location.search);
     const cursoId = Number(params.get('curso')) || 1;
     const aulaParam = Number(params.get('aula'));
@@ -272,16 +280,16 @@
     };
 
     list.innerHTML = lessons.map((item,index) => `
-      <div class="card ${index === current ? 'ativo' : ''}">
-        <div class="lesson-thumbnail">
-          <img src="https://img.youtube.com/vi/${getVideoId(item.video)}/maxresdefault.jpg" data-fallback="${item.thumb}" alt="" loading="lazy" decoding="async" fetchpriority="low">
-          ${item.duration ? `<span class="lesson-duration" aria-label="Duração: ${item.duration}">${item.duration}</span>` : ''}
-        </div>
-        <div class="lesson-copy">
-          <span class="lesson-title">${item.title}</span>
+      <button type="button" class="card ${index === current ? 'ativo' : ''}" ${index === current ? 'aria-current="true"' : ''}>
+        <span class="lesson-thumbnail">
+          <img src="https://img.youtube.com/vi/${encodeURIComponent(getVideoId(item.video) || '')}/maxresdefault.jpg" data-fallback="${escapeHtml(item.thumb)}" alt="" loading="lazy" decoding="async" fetchpriority="low">
+          ${item.duration ? `<span class="lesson-duration" aria-label="Duração: ${escapeHtml(item.duration)}">${escapeHtml(item.duration)}</span>` : ''}
+        </span>
+        <span class="lesson-copy">
+          <span class="lesson-title">${escapeHtml(item.title)}</span>
           <span class="lesson-episode">Episódio ${index + 1}</span>
-        </div>
-      </div>
+        </span>
+      </button>
     `).join('');
 
     const cards = Array.from(
@@ -308,7 +316,7 @@
       playerLoading.hidden = true;
       playerStage.setAttribute('aria-busy', 'false');
       const videoId = getVideoId(lessons[current].video);
-      const activePreviewUrl = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
+      const activePreviewUrl = `https://img.youtube.com/vi/${encodeURIComponent(videoId || '')}/maxresdefault.jpg`;
       playerPreview.src = activePreviewUrl;
       playerLessonTitle.textContent = lessons[current].title;
       playerEpisode.textContent = `Episódio ${current + 1}`;
@@ -378,10 +386,12 @@
 
     const update = index => {
       cards[current].classList.remove('ativo');
+      cards[current].removeAttribute('aria-current');
 
       current = index;
 
       cards[current].classList.add('ativo');
+      cards[current].setAttribute('aria-current', 'true');
 
       updateDescription();
 

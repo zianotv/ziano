@@ -15,7 +15,6 @@ const PADRAO = {
   category: 'programacao',
   instructor: '',
   level: 'Iniciante',
-  favorite: false,
 };
 
 // ========================================================
@@ -85,7 +84,6 @@ function montarCurso_(cfg, id) {
     level: opts.level,
     duration: formatarCurso_(totalSeg),
     date: opts.date || String(new Date(snippet.publishedAt).getFullYear()),
-    favorite: opts.favorite,
     poster: primeiro ? 'https://img.youtube.com/vi/' + primeiro + '/maxresdefault.jpg' : '',
     description: opts.description || snippet.description || '',
     lessons: lessons,
