@@ -11,19 +11,14 @@
     *{margin:0;padding:0;box-sizing:border-box}
     body{background-color:#091838;color:#fff;font-family:'Plus Jakarta Sans',sans-serif}
     main{width:100%;display:flex;flex-direction:column;gap:1.5rem}
-    .player-stage{--play-size:clamp(3.25rem,9vw,4.5rem);position:relative;width:100%;aspect-ratio:16 / 9;max-height:calc(100vh - 7rem);background:#000;overflow:hidden}
+    .player-stage{position:relative;width:100%;aspect-ratio:16 / 9;max-height:calc(100vh - 7rem);background:#000;overflow:hidden}
     .player-stage [hidden]{display:none!important}
-    .player-stage iframe,.player-preview{position:absolute;inset:0;z-index:0;width:100%;height:100%;border:0}
-    .player-cover{position:absolute;inset:0;z-index:1;background:#000;pointer-events:none}
-    .player-shield{position:absolute;inset:0;z-index:2;clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,calc(50% - var(--play-size) / 2) calc(50% - var(--play-size) / 2),calc(50% - var(--play-size) / 2) calc(50% + var(--play-size) / 2),calc(50% + var(--play-size) / 2) calc(50% + var(--play-size) / 2),calc(50% + var(--play-size) / 2) calc(50% - var(--play-size) / 2),calc(50% - var(--play-size) / 2) calc(50% - var(--play-size) / 2),0 0)}
-    .player-preview{z-index:2;object-fit:cover;pointer-events:none}
-    .player-loading{position:absolute;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none}
-    .player-loading::after{content:'';width:2.5rem;height:2.5rem;border:.2rem solid #444;border-top-color:#fff;border-radius:50%;animation:player-spin .8s linear infinite}
-    @keyframes player-spin{to{transform:rotate(360deg)}}
-    @media (prefers-reduced-motion:reduce){.player-loading::after{animation:none}}
-    .player-title{position:absolute;z-index:2;top:clamp(.75rem,2vw,1.5rem);left:clamp(.75rem,2vw,1.5rem);display:block;max-width:calc(100% - 2rem);padding:0;color:#fff;font-size:clamp(1rem,2vw,1.5rem);font-weight:700;line-height:1.2;text-shadow:0 2px 5px rgba(0,0,0,.8);overflow-wrap:anywhere;pointer-events:none}
+    .player-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+    .player-cover{position:absolute;inset:0;z-index:1;background:#000}
+    .player-preview{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .player-title{position:absolute;z-index:1;top:clamp(.75rem,2vw,1.5rem);left:clamp(.75rem,2vw,1.5rem);display:block;max-width:calc(100% - 2rem);padding:0;color:#fff;font-size:clamp(1rem,2vw,1.5rem);font-weight:700;line-height:1.2;text-shadow:0 2px 5px rgba(0,0,0,.8);overflow-wrap:anywhere;pointer-events:none}
     .player-episode{font-size:clamp(.8rem,1.5vw,1rem);font-weight:600}
-    .play-preview{position:absolute;z-index:2;top:50%;left:50%;display:grid;width:var(--play-size);height:var(--play-size);place-items:center;pointer-events:none;transform:translate(-50%,-50%);padding:0;border:0;border-radius:50%;outline:0;box-shadow:none;background:rgba(0,0,0,.62);color:#fff;cursor:pointer;transition:background-color .2s ease;-webkit-tap-highlight-color:transparent;appearance:none;-webkit-appearance:none}
+    .play-preview{position:absolute;z-index:1;top:50%;left:50%;display:grid;width:clamp(3.25rem,9vw,4.5rem);height:clamp(3.25rem,9vw,4.5rem);place-items:center;transform:translate(-50%,-50%);padding:0;border:0;border-radius:50%;outline:0;box-shadow:none;background:rgba(0,0,0,.62);color:#fff;cursor:pointer;transition:background-color .2s ease;-webkit-tap-highlight-color:transparent;appearance:none;-webkit-appearance:none}
     .play-preview:focus,.play-preview:active{outline:0;box-shadow:none}
     .play-preview:focus-visible{outline:2px solid #fff;outline-offset:3px}
     .play-preview:hover{background:rgba(0,0,0,.78)}
@@ -72,18 +67,17 @@
 
   <main>
 
-    <section class="player-stage" id="playerStage" aria-label="Prévia da aula">
+    <section class="player-stage">
       <iframe id="playerFrame" title="Aula" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-      <div class="player-cover" id="playerCover" aria-hidden="true"></div>
-      <img class="player-preview" id="playerPreview" alt="" hidden>
-      <div class="player-shield" id="playerShield" aria-hidden="true"></div>
-      <div class="player-loading" id="playerLoading" role="status" aria-label="Carregando vídeo" hidden></div>
-      <div class="player-title" id="playerTitle">
-        <span id="playerLessonTitle"></span><br><span class="player-episode" id="playerEpisode"></span>
+      <div class="player-cover" id="playerCover">
+        <img class="player-preview" id="playerPreview" alt="" hidden>
+        <div class="player-title">
+          <span id="playerLessonTitle"></span><br><span class="player-episode" id="playerEpisode"></span>
+        </div>
+        <button class="play-preview" id="playPreview" type="button" aria-label="Reproduzir aula">
+          <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M32.16,16.08,8.94,4.47A2.07,2.07,0,0,0,6,6.32V29.53a2.06,2.06,0,0,0,3,1.85L32.16,19.77a2.07,2.07,0,0,0,0-3.7Z"></path></svg>
+        </button>
       </div>
-      <button class="play-preview" id="playPreview" type="button" aria-label="Reproduzir aula">
-        <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M32.16,16.08,8.94,4.47A2.07,2.07,0,0,0,6,6.32V29.53a2.06,2.06,0,0,0,3,1.85L32.16,19.77a2.07,2.07,0,0,0,0-3.7Z"></path></svg>
-      </button>
     </section>
 
     <section class="header">
@@ -128,22 +122,16 @@
     const descriptionTitle = document.getElementById('lessonDescriptionTitle');
     const descriptionText = document.getElementById('lessonDescriptionText');
     const next = document.getElementById('next');
-    const playerStage = document.getElementById('playerStage');
+    const playerFrame = document.getElementById('playerFrame');
     const playerCover = document.getElementById('playerCover');
-    const playerLoading = document.getElementById('playerLoading');
     const playerPreview = document.getElementById('playerPreview');
-    const playerTitle = document.getElementById('playerTitle');
     const playerLessonTitle = document.getElementById('playerLessonTitle');
     const playerEpisode = document.getElementById('playerEpisode');
     const playPreview = document.getElementById('playPreview');
-    const playerShield = document.getElementById('playerShield');
-    const playerFrame = document.getElementById('playerFrame');
-    let previewActive = false;
-    let playerReady = false;
-    let pendingPlay = false;
+    let started = false;
 
     playerPreview.addEventListener('load', () => {
-      playerPreview.hidden = !previewActive || playerPreview.naturalWidth === 0;
+      playerPreview.hidden = playerPreview.naturalWidth === 0;
     });
     playerPreview.addEventListener('error', () => {
       const fallback = lessons[current].thumb;
@@ -178,80 +166,18 @@
       });
     };
 
-    const youtubeOrigin = 'https://www.youtube-nocookie.com';
-
-    const getEmbedUrl = (lesson, autoplay) => {
+    const getEmbedUrl = (lesson, muted) => {
       const video = new URL(lesson.video);
       video.hostname = 'www.youtube-nocookie.com';
-      video.searchParams.set('autoplay', autoplay);
-      video.searchParams.set('playsinline', '1');
-      video.searchParams.set('enablejsapi', '1');
-      video.searchParams.set('origin', location.origin);
+      video.searchParams.set('autoplay', '1');
+      if (muted) video.searchParams.set('mute', '1');
       return video.toString();
     };
 
-    const loadLesson = autoplay => {
-      playerReady = false;
+    const loadLesson = muted => {
       playerFrame.title = `Aula: ${lessons[current].title}`;
-      playerFrame.contentWindow.location.replace(getEmbedUrl(lessons[current], autoplay));
+      playerFrame.contentWindow.location.replace(getEmbedUrl(lessons[current], muted));
     };
-
-    const sendCommand = func => {
-      playerFrame.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), youtubeOrigin);
-    };
-
-    const revealPlayer = () => {
-      playerCover.hidden = true;
-      playerLoading.hidden = true;
-      playerStage.setAttribute('aria-busy', 'false');
-    };
-
-    const playCurrent = () => {
-      previewActive = false;
-      playerPreview.hidden = true;
-      playerTitle.hidden = true;
-      playPreview.hidden = true;
-      playerShield.hidden = true;
-      playerStage.setAttribute('aria-label', `Aula: ${lessons[current].title}`);
-      if (playerReady) {
-        sendCommand('playVideo');
-        revealPlayer();
-      } else {
-        pendingPlay = true;
-        playerLoading.hidden = false;
-        playerStage.setAttribute('aria-busy', 'true');
-      }
-    };
-
-    const playLesson = () => {
-      playerCover.hidden = false;
-      playerLoading.hidden = false;
-      playerStage.setAttribute('aria-busy', 'true');
-      playerStage.setAttribute('aria-label', `Aula: ${lessons[current].title}`);
-      loadLesson('1');
-    };
-
-    playerFrame.addEventListener('load', () => {
-      playerFrame.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), youtubeOrigin);
-    });
-
-    window.addEventListener('message', event => {
-      if (event.source !== playerFrame.contentWindow) return;
-      let data;
-      try {
-        data = JSON.parse(event.data);
-      } catch {
-        return;
-      }
-      if (data.event !== 'onReady') return;
-      playerReady = true;
-      if (previewActive) return;
-      if (pendingPlay) {
-        pendingPlay = false;
-        sendCommand('playVideo');
-      }
-      revealPlayer();
-    });
 
     list.innerHTML = lessons.map((item,index) => `
       <button type="button" class="card ${index === current ? 'ativo' : ''}" ${index === current ? 'aria-current="true"' : ''}>
@@ -295,34 +221,22 @@
       if (image.complete && image.naturalWidth > 0) revealThumbnail(image);
     });
 
-    const showPreview = () => {
-      previewActive = true;
+    const showCover = () => {
       playerPreview.hidden = true;
-      playerCover.hidden = false;
-      playerLoading.hidden = true;
-      playerStage.setAttribute('aria-busy', 'false');
       const videoId = getVideoId(lessons[current].video);
       playerPreview.src = `https://img.youtube.com/vi/${encodeURIComponent(videoId || '')}/maxresdefault.jpg`;
       if (playerPreview.complete && playerPreview.naturalWidth > 0) playerPreview.hidden = false;
       playerLessonTitle.textContent = lessons[current].title;
       playerEpisode.textContent = `Episódio ${current + 1}`;
-      playerTitle.hidden = false;
-      playPreview.hidden = false;
-      playerShield.hidden = false;
-      playerStage.setAttribute('aria-label', `Prévia da aula: ${lessons[current].title}`);
-      loadLesson('0');
     };
 
-    showPreview();
-    playPreview.addEventListener('click', () => {
-      playCurrent();
-      playerFrame.focus();
-    });
+    showCover();
 
-    window.addEventListener('blur', () => {
-      setTimeout(() => {
-        if (previewActive && document.activeElement === playerFrame) playCurrent();
-      });
+    playPreview.addEventListener('click', () => {
+      started = true;
+      playerCover.hidden = true;
+      loadLesson(true);
+      playerFrame.focus();
     });
 
     next.toggleAttribute(
@@ -377,10 +291,10 @@
 
       updateDescription();
 
-      if (previewActive) {
-        showPreview();
+      if (started) {
+        loadLesson(false);
       } else {
-        playLesson();
+        showCover();
       }
 
       next.toggleAttribute(
